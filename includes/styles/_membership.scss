@@ -291,19 +291,42 @@
     transform: translateX(-50%);
 }
 
-.tcs-checkout-payment .tcs-checkout-paypal {
-    margin-block-start: 1rem;
-    padding-block-start: 1rem;
-    border-block-start: 1px solid #cbd5e1;
-}
+.tcs-checkout-payment form.tcs-checkout-paypal {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    margin: 1rem 0 0;
+    padding: 1rem 0 0;
+    border-top: 1px solid #cbd5e1;
 
-.tcs-checkout-payment .tcs-checkout-paypal .btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 46px;
-    border-radius: 7px;
-    font-weight: 600;
+    .btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 46px;
+        padding: .625rem 1rem;
+        border: 1px solid #004b87;
+        border-radius: 7px;
+        background-color: #fff;
+        color: #003b70;
+        font-weight: 700;
+        line-height: 1.25;
+    }
+
+    .btn:hover {
+        background-color: #edf5fc;
+    }
+
+    .btn:active {
+        background-color: #dcecf9;
+    }
+
+    .btn:focus-visible {
+        outline: 3px solid #005bbb;
+        outline-offset: 3px;
+    }
 }
 
 .tcs-manage-membership {

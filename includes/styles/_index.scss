@@ -478,6 +478,16 @@ body {
         }
       } 
     }
+    @media (max-width: 767.98px) {
+      .body-section,
+      .page-section {
+        padding: 1rem 0.25rem;
+      }
+  
+      .page-title {
+        padding-left: 1rem;
+      }
+    }
   }
   // Updated parent container to enforce layout
   .d-flex.flex-column.flex-md-row.w-100 {
