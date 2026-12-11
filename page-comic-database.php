@@ -216,7 +216,7 @@ if ($show_my_series) {
     }
             
     if ($letter !== '' && $letter !== 'all') {
-        $series_args['letter'] = $letter;
+        $series_args['letter'] = rawurlencode($letter);
     }
             
     if ($search !== '') {
@@ -461,7 +461,7 @@ get_header();
                                 add_query_arg(
                                     array_merge(
                                         $letter_url_args,
-                                        ['letter' => '#']
+                                        ['letter' => '%23']
                                     ),
                                     get_permalink()
                                 )
