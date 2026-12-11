@@ -126,28 +126,26 @@ if ($show_my_series) {
         $repository = tcs_inventory_repository();
         $publisher_info = $repository->local_publisher_info(
             $selected_publisher
+        );    
+
+        $fresh = $comic_renderer->get_publisher_info(
+                $selected_publisher
         );
     
-        if (!$show_my_series) {
-            $fresh = $comic_renderer->get_publisher_info(
-                $selected_publisher
-            );
-    
-            if (
+       if (
                 is_array($fresh)
                 && empty($fresh['error'])
                 && (int) ($fresh['id'] ?? 0) === $selected_publisher
                 && is_string($fresh['name'] ?? null)
                 && trim($fresh['name']) !== ''
-            ) {
-                $publisher_info = $fresh;
+        ) {
+            $publisher_info = $fresh;
     
-                $repository->remember_publisher_identity(
+            $repository->remember_publisher_identity(
                     $selected_publisher,
                     $fresh['name']
-                );
-            }
-        }
+            );
+        }   
     }
  
     $publisher_description =
@@ -326,7 +324,8 @@ get_header();
                 </div>
             </header>
 
-        <?php if ($owned_series || $has_owned_series || $show_my_series) : ?>
+        <?php         
+        if ($owned_series || $has_owned_series || $show_my_series) : ?>
             <nav class="nav nav-tabs mb-3" aria-label="Publisher views">
                 <a
                     class="nav-link<?php echo $show_my_series ? '' : ' active'; ?>"
@@ -345,26 +344,9 @@ get_header();
                 </a>
             </nav>
         <?php
-            endif; 
-        
-            if ($show_my_series) :
-                $owned_records = $owned_series;
-                $owned_template = 'catalog-owned-series.php';
-                
-                if ($owned_records) {
-                    require __DIR__ . '/parts/catalog-owned-page.php';
-                } else {
-                    $message = empty($publisher_info['name'])
-                        ? 'Publisher details are unavailable locally. Open the Series tab once when the comic service is available to save the publisher mapping.'
-                        : 'You have no series from this publisher in your collection.';
-                
-                    echo '<div id="catalog-owned-issues">'
-                        . '<p class="no-results">'
-                        . esc_html($message)
-                        . '</p></div>';
-                }
-            ?>
-            <?php else: ?>
+        endif;         
+
+        ?>
 
             <!-- FILTERS -->
             <div class="page-filters">
@@ -405,20 +387,22 @@ get_header();
             <?php endif; ?>
 
             <?php
-                $letter_url_args = [
-                    'page' => 1,
-                ];
+                $letter_url_args = [];
 
                 if ($is_series_view) {
                     $letter_url_args['publisher_id'] = $selected_publisher;
                 }
-            ?>
 
-            <?php
-            $series_letters = $is_series_view
-                ? $comic_renderer->get_series_letters($selected_publisher)
-                : ['complete' => false, 'letters' => []];
-            ?>
+                if ($show_my_series) {
+                    $letter_url_args['publisher_view'] = 'owned';
+                } else {
+                    $letter_url_args['page'] = 1;
+                }
+
+                $series_letters = ($is_series_view && !$show_my_series)
+                    ? $comic_renderer->get_series_letters($selected_publisher)
+                    : ['complete' => false, 'letters' => []];
+                ?>
                   
             <!-- LETTER FILTER -->
             <div 
@@ -497,9 +481,55 @@ get_header();
                     </a>
                 </div>
 
+            <?php
+
+        if ($show_my_series) :
+            $owned_records = $owned_series;
+            $selected_letter = strtoupper($letter);
             
-            <!-- RENDER LIST -->
-            <?php $comic_renderer->render_template( $initial_data ); ?>
+                if ($selected_letter !== 'ALL') {
+                    $owned_records = array_filter(
+                        $owned_records,
+                        static function (array $record) use ($selected_letter): bool {
+                            $title = trim((string) ($record['title'] ?? ''));
+                            $title = preg_replace('/^(The|A|An)\s+/i', '', $title);
+                            $first = strtoupper(mb_substr($title, 0, 1));
+            
+                            if ($selected_letter === '#') {
+                                return !ctype_alpha($first);
+                            }
+            
+                            return $first === $selected_letter;
+                        }
+                    );
+                }
+            
+                $owned_template = 'catalog-owned-series.php';
+                
+                if ($owned_records) {
+                    require __DIR__ . '/parts/catalog-owned-page.php';
+                } else {
+                    $message = empty($publisher_info['name'])
+                        ? 'Publisher details are unavailable locally. Open the Series tab once when the comic service is available to save the publisher mapping.'
+                        : 'You have no series from this publisher in your collection.';
+                
+                    if ($owned_series && !$owned_records && $selected_letter !== 'ALL') {
+                        $message = sprintf(
+                                'None of your series from this publisher match the “%s” filter.',
+                                $selected_letter
+                        );
+                    }
+
+                    echo '<div id="catalog-owned-issues">'
+                        . '<p class="no-results">'
+                        . esc_html($message)
+                        . '</p></div>';
+                }
+            ?>
+            <?php else: ?>
+            
+                <!-- RENDER LIST -->
+                <?php $comic_renderer->render_template( $initial_data ); ?>
 
         <?php endif; ?>
         </section>
