@@ -178,4 +178,15 @@ add_filter(
     20,
     2
 );
+
+add_filter('body_class', static function (array $classes): array {
+    if (
+        is_page('premium-checkout')
+        && ($_GET['tcs_paypal_return'] ?? '') === '1'
+    ) {
+        $classes[] = 'tcs-paypal-return';
+    }
+
+    return $classes;
+});
 ?>

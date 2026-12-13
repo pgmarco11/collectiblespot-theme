@@ -291,6 +291,19 @@
     transform: translateX(-50%);
 }
 
+.tcs-checkout-paypal .tcs-paypal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+
+    > form {
+        flex: 0 1 auto;
+        width: auto;
+        margin: 0;
+    }
+}
+
 .tcs-checkout-payment form.tcs-checkout-paypal {
     display: block;
     box-sizing: border-box;
@@ -326,6 +339,24 @@
     .btn:focus-visible {
         outline: 3px solid #005bbb;
         outline-offset: 3px;
+    }
+}
+
+.tcs-paypal-return .tcs-checkout-payment { 
+    .tcs-checkout-stripe-note,
+    .tcs-checkout-stripe-group {
+        display: none !important;
+    }
+
+    > .tcs-checkout-paypal-group {
+        margin-block-start: 0;
+        padding-block-start: 0;
+        min-height: 0;
+        justify-content: flex-start;
+    }
+
+    > .tcs-checkout-paypal-group > :first-child {
+        margin-block-start: 0;
     }
 }
 
