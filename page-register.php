@@ -32,6 +32,8 @@ $registration_errors = new WP_Error();
 
 $username = '';
 $email    = '';
+$username_pattern = '(?=(?:[^A-Za-z]*[A-Za-z]){3})(?=(?:[^0-9]*[0-9]){2})[A-Za-z0-9]{5,20}';
+$username_hint = 'Use 5–20 characters, including at least three letters and two digits. Only letters and digits are allowed.';
 
 if (
     !$is_admin_preview &&
@@ -103,11 +105,8 @@ if (
     /*
      * Validate the submitted account information.
      */
-    if (!preg_match('/\A(?=(?:[^A-Za-z]*[A-Za-z]){3})(?=(?:[^0-9]*[0-9]){2})[A-Za-z0-9]{6,20}\z/', $username)) {
-        $registration_errors->add(
-            'invalid_username',
-            'Use 6–20 characters, including at least three letters and two numbers. Only letters and numbers are allowed.'
-        );
+    if (!preg_match('/\A' . $username_pattern . '\z/', $username)) {
+        $registration_errors->add('invalid_username', $username_hint);
     } elseif (!validate_username($username)) {
         $registration_errors->add('invalid_username', 'Please choose a valid username.');
     } elseif (username_exists($username)) {
@@ -293,18 +292,21 @@ get_header();
                                 id="registration-username"
                                 name="username"
                                 type="text"
-                                value="<?php echo esc_attr($username); ?>"
-                                minlength="6"
-                                pattern="(?=(?:[^A-Za-z]*[A-Za-z]){3})(?=(?:[^0-9]*[0-9]){2})[A-Za-z0-9]{6,20}"
-                                title="Use 6–20 characters, with at least three letters and two numbers."
+                                value="<?php echo esc_attr($username); ?>"                                
+                                pattern="<?php echo esc_attr($username_pattern); ?>"
+                                title="<?php echo esc_attr($username_hint); ?>"
+                                minlength="5"
+                                aria-describedby="registration-username-hint registration-username-error"
                                 maxlength="20"
                                 autocomplete="username"
                                 required
                             >
 
-                            <small>
-                                Use 6–20 characters, including at least three letters and two numbers. Only letters and numbers are allowed.
+                            <small id="registration-username-hint">
+                                <?php echo esc_html($username_hint); ?>
                             </small>
+                            <span id="registration-username-error" class="text-danger" aria-live="polite"></span>
+                            
                         </div>
 
                         <div class="registration-field">

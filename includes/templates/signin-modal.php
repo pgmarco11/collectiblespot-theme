@@ -13,22 +13,38 @@ if (is_user_logged_in()) {
             </div>
             <div class="modal-body">
                 <p class="tcs-signin-intro">Sign in to manage your collection and wishlist.</p>
-                <?php
-                wp_login_form([
-                    'redirect' => home_url('/my-collection/'),
-                    'form_id' => 'tcs-signin-form',
-                    'id_username' => 'tcs-signin-username',
-                    'id_password' => 'tcs-signin-password',
-                    'id_remember' => 'tcs-signin-remember',
-                    'id_submit' => 'tcs-signin-submit',
-                    'label_username' => 'Username or registered email address',
-                    'label_password' => 'Password',
-                    'label_remember' => 'Remember me',
-                    'label_log_in' => 'Sign In',
-                    'remember' => true,
-                    'value_remember' => false,
-                ]);
-                ?>
+                <form name="tcs-signin-form" id="tcs-signin-form"
+                    action="<?php echo esc_url(home_url('/login/')); ?>" method="post">
+
+                    <p class="login-username">
+                        <label for="tcs-signin-username">Username or registered email address</label>
+                        <input type="text" name="log" id="tcs-signin-username"
+                            class="input" size="20" autocomplete="username"
+                            autocapitalize="none" spellcheck="false" required>
+                    </p>
+
+                    <p class="login-password">
+                        <label for="tcs-signin-password">Password</label>
+                        <input type="password" name="pwd" id="tcs-signin-password"
+                            class="input" size="20" autocomplete="current-password" required>
+                    </p>
+
+                    <p class="login-remember">
+                        <label for="tcs-signin-remember">
+                            <input name="rememberme" type="checkbox"
+                                id="tcs-signin-remember" value="forever">
+                            Remember me
+                        </label>
+                    </p>
+
+                    <p class="login-submit">
+                        <input type="submit" name="wp-submit" id="tcs-signin-submit"
+                            class="button button-primary" value="Sign In">
+                        <input type="hidden" name="redirect_to"
+                            value="<?php echo esc_url(home_url('/my-collection/')); ?>">
+                        <?php wp_nonce_field('tcs_login_page', 'tcs_login_nonce', false); ?>
+                    </p>
+                </form>
                 <div class="tcs-signin-links">
                     <a href="<?php echo esc_url(wp_lostpassword_url()); ?>">Forgot your password?</a>
                     <a href="<?php echo esc_url(home_url('/register/')); ?>">Create an account</a>

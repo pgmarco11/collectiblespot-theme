@@ -118,6 +118,26 @@ add_shortcode('tcs_premium_plan_action', static function (): string {
     );
 });
 
+add_shortcode('tcs_paypal_recovery_link', static function (): string {
+    if (!is_page('choose-plan')
+        || !is_callable(['TCS_PayPal_Sandbox_Checkout', 'unfinished_checkout_url'])
+    ) {
+        return '';
+    }
+
+    $url = TCS_PayPal_Sandbox_Checkout::unfinished_checkout_url();
+
+    if ($url === '') {
+        return '';
+    }
+
+    return sprintf(
+        '<p class="tcs-paypal-recovery-link"><a href="%s">%s</a></p>',
+        esc_url($url),
+        esc_html__('Continue your PayPal checkout', 'collectibles')
+    );
+});
+
 add_shortcode('tcs_choose_free_plan', static function (): string {
     
     if (!is_user_logged_in()) {
