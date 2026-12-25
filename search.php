@@ -3,17 +3,30 @@
 <div class="d-flex flex-column flex-md-row w-100">
 
     <main class="site-main flex-fill">
-        <section id="body-content" class="body-section text-center">
+        <section id="body-content" class="body-section search-results-layout">
             <header class="page-header">
-                <?php
-                $search_query = get_search_query();
-                echo '<h1 class="page-title">Search Results for: <span>' . esc_html($search_query) . '</span></h1>';
-                ?>
+                <h1 class="page-title">
+                    Search results for:
+                    <span>
+                        <?php echo esc_html(get_search_query(false)); ?>
+                    </span>
+                </h1>
             </header>
 
-            <h2 class="search-section-heading">
-                CollectibleSpot Listings
-            </h2>
+            <header class="search-section-header">
+                <h2 class="search-section-heading">
+                    CollectibleSpot Listings
+                </h2>
+
+                <span class="search-result-count">
+                    <?php echo esc_html(
+                        number_format_i18n($wp_query->found_posts)
+                    ); ?>
+                    <?php echo $wp_query->found_posts == 1
+                        ? 'result'
+                        : 'results'; ?>
+                </span>
+            </header>
 
             <?php if (have_posts()) : ?>
                 <div class="search-posts">
@@ -32,7 +45,7 @@
         
                     ?>
                         <article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
-                            <div class="entry-wrapper d-flex gap-4 align-items-start">
+                            <div class="entry-wrapper">
                                 <?php if (has_post_thumbnail()) : ?>
                                     <div class="entry-thumbnail">
                                         <a href="<?php the_permalink(); ?>">
@@ -51,7 +64,7 @@
                                     </div>
                    
                                     <?php if ($url): ?>
-                                    <div class="d-flex justify-content-start">
+                                    <div class="entry-actions">
                                         <a href="<?= esc_url($url) ?>" class="btn btn-primary comic-bubble" target="_blank">
                                             <?php 
                                             echo ($buy_now_price || $ebay_price) ? ($buy_now_price ? 'Bid Now' : 'Buy on Ebay') : "Buy on Discogs"; 
