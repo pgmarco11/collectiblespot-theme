@@ -65,28 +65,39 @@
                         </article>
                     <?php endwhile; ?>
                     
-                    <div class="nav text-center justify-content-center py-4"> 
-                    <?php
-                        collectibles_posts_pagination( array(
+                    <?php if ($wp_query->max_num_pages > 1) : ?>
+
+                        <div class="nav text-center justify-content-center py-4">
+                            <?php
+                            collectibles_posts_pagination([
                                 'mid_size'           => 2,
                                 'prev_text'          => __('« Previous'),
                                 'next_text'          => __('Next »'),
                                 'screen_reader_text' => __('Posts navigation'),
                                 'aria_label'         => __('Posts'),
                                 'class'              => 'pagination',
-                        ) );
-                        ?>                     
-                    </div>                     
+                            ]);
+                            ?>
+                        </div>
+
+                    <?php endif; ?>                  
                 </div>
             <?php else : ?>
                 <article class="no-results not-found">
-                    <header class="entry-header">
-                        <h2 class="page-title"><?php esc_html_e('Nothing Found', 'collectibles'); ?></h2>
-                    </header>
-                    <div class="entry-content">
-                        <p><?php esc_html_e('Sorry, but nothing matched your search terms. Please try again with different keywords.', 'collectibles'); ?></p>
-                        <?php get_search_form(); ?>
+
+                    <div class="no-results-icon" aria-hidden="true">
+                        <i class="bi bi-search"></i>
                     </div>
+
+                    <h3>No matching CollectibleSpot listings</h3>
+
+                    <p>
+                        Try another keyword or explore the live
+                        eBay listings below.
+                    </p>
+
+                    <?php get_search_form(); ?>
+
                 </article>
             <?php endif; ?>   
             
@@ -104,8 +115,6 @@
             <?php endif; ?>
         </section>    
     </main>
-
-    <?php get_sidebar(); ?>
 
 </div>
 
