@@ -246,7 +246,7 @@
             outline-offset: 3px;
         }
     }
-    .search-results-layout {
+    #body-content.search-results-layout {
         width: 100%;
         margin-inline: auto;
         padding: clamp(1rem, 3vw, 2rem);
@@ -354,7 +354,7 @@
     }
 
     @media (max-width: 600px) {
-        .search-results-layout {
+        #body-content.search-results-layout {
             .search-posts article {
                 .entry-wrapper {
                     flex-direction: column;

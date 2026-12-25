@@ -33,7 +33,18 @@
                     <?php while (have_posts()) : the_post(); 
                         
                         $ebay_price = get_post_meta(get_the_ID(), 'ebay_price', true);
-                        $buy_now_price = get_post_meta(get_the_ID(), 'ebay_buy_now_price', true);        
+                        $buy_now_price = get_post_meta(get_the_ID(), 'ebay_buy_now_price', true);   
+                        
+                        $is_buy_it_now = filter_var(
+                            get_post_meta(get_the_ID(), 'is_buy_it_now', true),
+                            FILTER_VALIDATE_BOOLEAN
+                        );
+                        
+                        $has_listing_type = metadata_exists(
+                            'post',
+                            get_the_ID(),
+                            'is_buy_it_now'
+                        );
         
                         if($buy_now_price || $ebay_price) {
                             $url = get_post_meta(get_the_ID(), 'ebay_url', true);
@@ -67,7 +78,17 @@
                                     <div class="entry-actions">
                                         <a href="<?= esc_url($url) ?>" class="btn btn-primary comic-bubble" target="_blank">
                                             <?php 
-                                            echo ($buy_now_price || $ebay_price) ? ($buy_now_price ? 'Bid Now' : 'Buy on Ebay') : "Buy on Discogs"; 
+                                                if ($buy_now_price || $ebay_price) {
+                                                    if (!$has_listing_type) {
+                                                        echo 'View on eBay';
+                                                    } elseif ($is_buy_it_now) {
+                                                        echo 'Buy on eBay';
+                                                    } else {
+                                                        echo 'Bid Now';
+                                                    }
+                                                } else {
+                                                    echo 'Buy on Discogs';
+                                                }
                                             ?>
                                         </a>
                                         <a href="<?= the_permalink(); ?>" class="btn btn-secondary">View Details</a>
@@ -105,8 +126,10 @@
                     <h3>No matching CollectibleSpot listings</h3>
 
                     <p>
-                        Try another keyword or explore the live
-                        eBay listings below.
+                        Try another keyword<?php if (
+                            shortcode_exists('ebay_item_form') &&
+                            mb_strlen(trim(get_search_query(false))) >= 3
+                        ) : ?> or explore the live eBay listings below<?php endif; ?>.
                     </p>
 
                     <?php get_search_form(); ?>
