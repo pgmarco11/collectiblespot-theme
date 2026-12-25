@@ -100,12 +100,13 @@ add_action('widgets_init', 'collectibles_widgets_init');
 
 // Exclude pages from search results
 function exclude_pages_from_search($query) {
-    if (!is_admin() && $query->is_main_query() && $query->is_search()) {
-        $exclude_ids = array_filter([
-            intval(get_option('page_on_front')),
-            3518
-        ]);
-        $query->set('post__not_in', $exclude_ids);
+    if (
+        !is_admin() &&
+        $query->is_main_query() &&
+        $query->is_search()
+    ) {
+        $query->set('post_type', 'post');
+        $query->set('post_status', 'publish');  
     }
 }
 add_action('pre_get_posts', 'exclude_pages_from_search');

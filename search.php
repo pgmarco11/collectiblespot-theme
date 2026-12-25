@@ -11,6 +11,10 @@
                 ?>
             </header>
 
+            <h2 class="search-section-heading">
+                CollectibleSpot Listings
+            </h2>
+
             <?php if (have_posts()) : ?>
                 <div class="search-posts">
                     <?php while (have_posts()) : the_post(); 
@@ -55,7 +59,8 @@
                                         </a>
                                         <a href="<?= the_permalink(); ?>" class="btn btn-secondary">View Details</a>
                                     </div>
-                                    <?php endif; ?>                                
+                                    <?php endif; ?>  
+                                </div>                              
                             </div>
                         </article>
                     <?php endwhile; ?>
@@ -83,7 +88,20 @@
                         <?php get_search_form(); ?>
                     </div>
                 </article>
-            <?php endif; ?>        
+            <?php endif; ?>   
+            
+            <?php if (
+                shortcode_exists('ebay_item_form') &&
+                mb_strlen(trim(get_search_query(false))) >= 3
+            ) : ?>
+
+                <div class="marketplace-search-results">
+                    <?php echo do_shortcode(
+                        '[ebay_item_form mode="search"]'
+                    ); ?>
+                </div>
+
+            <?php endif; ?>
         </section>    
     </main>
 
